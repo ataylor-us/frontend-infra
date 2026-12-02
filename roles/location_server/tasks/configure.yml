@@ -1,0 +1,178 @@
+---
+- name: Create data directories
+  become: true
+  ansible.builtin.file:
+    group: 1000
+    mode: "0700"
+    owner: 1000
+    path: "{{ podman_data_dir }}/{{ item }}"
+    state: directory
+  loop:
+    - dawarich-public
+    - dawarich-storage
+    - dawarich-watched
+- name: Create postgres data directory
+  become: true
+  ansible.builtin.file:
+    # The alpine image enforces this mode and uid
+    group: 70
+    mode: "0700"
+    owner: 70
+    path: "{{ podman_data_dir }}/dawarich-postgres"
+    state: directory
+- name: Create redis data directory
+  become: true
+  ansible.builtin.file:
+    group: 1000
+    mode: "0755"
+    # The container enforces this uid
+    owner: 999
+    path: "{{ podman_data_dir }}/dawarich-redis"
+    state: directory
+- name: Create a Quadlet file
+  become: true
+  containers.podman.podman_container:
+    name: dawarich-redis
+    image: docker.io/library/redis:{{ dawarich_redis_version }}
+    state: quadlet
+    quadlet_filename: "{{ project_name }}-redis-container"
+    network: "{{ default_podman_interface }}"
+    security_opt:
+      - no-new-privileges
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - KILL
+      - SETGID
+      - SETPCAP
+      - SETUID
+    volumes:
+      - "{{ podman_data_dir }}/dawarich-redis:/data:rw,z"
+    quadlet_options: "{{ default_quadlet_options }}"
+  notify:
+    - Reload systemd for dawarich
+    - Restart dawarich
+- name: Create a Quadlet file
+  become: true
+  no_log: true
+  containers.podman.podman_container:
+    name: dawarich-postgres
+    image: docker.io/postgis/postgis:{{ dawarich_postgres_version }}
+    state: quadlet
+    quadlet_filename: "{{ project_name }}-postgres-container"
+    network: "{{ default_podman_interface }}"
+    shm_size: 1g
+    security_opt:
+      - no-new-privileges
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - KILL
+      - SETGID
+      - SETUID
+    volumes:
+      - "{{ podman_data_dir }}/dawarich-postgres:/var/lib/postgresql/data:rw,z"
+    env:
+      POSTGRES_PASSWORD: "{{ dawarich_database_password }}"
+      POSTGRES_USER: postgres
+      POSTGRES_DB: dawarich
+      POSTGRES_INITDB_ARGS: --data-checksums
+    quadlet_options: "{{ default_quadlet_options }}"
+  notify:
+    - Reload systemd for dawarich
+    - Restart dawarich
+- name: Create a Quadlet file
+  become: true
+  no_log: true
+  containers.podman.podman_container:
+    name: dawarich-app
+    image: docker.io/freikin/dawarich:{{ dawarich_app_version }}
+    state: quadlet
+    quadlet_filename: "{{ project_name }}-app-container"
+    ports:
+      - 127.0.0.1:{{ dawarich_port }}:3000
+    network: "{{ default_podman_interface }}"
+    security_opt:
+      - no-new-privileges
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+    entrypoint: web-entrypoint.sh
+    command:
+      - bin/rails
+      - server
+      - -p
+      - "3000"
+      - -b
+      - "::"
+    # Lets embedded sidekiq requeue in-flight jobs on shutdown
+    stop_timeout: 60
+    volumes:
+      - "{{ podman_data_dir }}/dawarich-public:/var/app/public:rw,z"
+      - "{{ podman_data_dir }}/dawarich-storage:/var/app/storage:rw,z"
+      - "{{ podman_data_dir }}/dawarich-watched:/var/app/tmp/imports/watched:rw,z"
+    env:
+      RAILS_ENV: production
+      PUID: "1000"
+      PGID: "1000"
+      REDIS_URL: redis://dawarich-redis:6379
+      DATABASE_HOST: dawarich-postgres
+      DATABASE_PORT: "5432"
+      DATABASE_USERNAME: postgres
+      DATABASE_PASSWORD: "{{ dawarich_database_password }}"
+      DATABASE_NAME: dawarich
+      APPLICATION_HOSTS: "{{ tailscale_domain }},localhost,::1,127.0.0.1"
+      APPLICATION_PROTOCOL: http
+      TIME_ZONE: "{{ timezone }}"
+      SECRET_KEY_BASE: "{{ dawarich_secret_key_base }}"
+      RAILS_LOG_TO_STDOUT: "true"
+      SELF_HOSTED: "true"
+      STORE_GEODATA: "true"
+      SIDEKIQ_EMBEDDED: "true"
+      WEB_CONCURRENCY: "0"
+      BACKGROUND_PROCESSING_CONCURRENCY: "2"
+      PROMETHEUS_EXPORTER_ENABLED: "false"
+      OIDC_CLIENT_ID: dawarich
+      OIDC_CLIENT_SECRET: "{{ dawarich_oidc_client_secret }}"
+      OIDC_ISSUER: "{{ authelia_external_url }}"
+      OIDC_REDIRECT_URI: "{{ dawarich_external_url }}/users/auth/openid_connect/callback"
+      OIDC_PROVIDER_NAME: Authelia
+      OIDC_PKCE_ENABLED: "true"
+      ALLOW_EMAIL_PASSWORD_LOGIN: "false"
+    quadlet_options: "{{ default_quadlet_options }}"
+  notify:
+    - Reload systemd for dawarich
+    - Restart dawarich
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+- name: Generate Caddyfile
+  become: true
+  ansible.builtin.template:
+    src: Caddyfile.j2
+    dest: "/etc/caddy/conf.d/{{ project_name }}.Caddyfile"
+    group: caddy
+    mode: "0644"
+    owner: caddy
+  notify: Reload caddy
+- name: Flush handlers
+  ansible.builtin.meta: flush_handlers
+- name: Copy borgmatic config
+  become: true
+  ignore_errors: true
+  ansible.builtin.template:
+    dest: "/etc/borgmatic.d/{{ project_name }}.yaml"
+    group: root
+    mode: "0600"
+    owner: root
+    src: config.yaml.j2

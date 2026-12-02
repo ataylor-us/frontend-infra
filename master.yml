@@ -46,6 +46,8 @@
       tags: vaultwarden
     - role: fitness_server
       tags: opengym
+    - role: location_server
+      tags: dawarich
     - role: auth_server
       tags: authelia
     - role: geerlingguy.swap

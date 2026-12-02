@@ -1,0 +1,16 @@
+---
+project_name: dawarich
+# renovate: datasource=docker depName=docker.io/library/redis
+dawarich_redis_version: "8@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed"
+# manually managed
+dawarich_postgres_version: "17-3.5-alpine@sha256:894f570c0cf0664ed5576a8fd5d5bfb8fb1b19d592885b686c3a88c8bd90c41f"
+# renovate: datasource=docker depName=docker.io/freikin/dawarich
+dawarich_app_version: "1.24.0@sha256:5634307e9c9a50abf86112dbda896ea20fc4116c51cf90e391b9c8633b563cf1"
+dawarich_port: 3001
+dawarich_external_port: 10014
+dawarich_external_url: "https://{{ tailscale_domain }}:{{ dawarich_external_port }}"
+enabled_services:
+  - dawarich-redis-container.service
+  - dawarich-postgres-container.service
+  - dawarich-app-container.service
+  - caddy.service
