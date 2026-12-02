@@ -1,6 +1,7 @@
 # {{ ansible_managed }}
 source_directories:
-  - "{{ podman_data_dir }}/immich*"
+  - "{{ podman_data_dir }}/immich-server"
+  - "{{ podman_data_dir }}/immich-machine-learning"
 repositories:
     - path: '{{ remote_borg_repo_path }}'
       label: "remote"
