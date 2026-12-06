@@ -7,7 +7,7 @@ karakeep_external_url: "https://{{ tailscale_domain }}:{{ karakeep_external_port
 # renovate: datasource=docker depName=docker.io/getmeili/meilisearch
 karakeep_meilisearch_version: "v1.55.0@sha256:ff546679970126f8822e15d1b6a06bfbff1f2ce2e43f810cfb5258012f92de5c"
 # renovate: datasource=docker depName=ghcr.io/karakeep-app/karakeep
-karakeep_server_version: "0.35.0@sha256:6f7d32ef296ddf1fc7c67ff56b8a201b7006a6a47b92b202afee1338841b353d"
+karakeep_server_version: "0.36.0@sha256:b6edd18580d4db13093fcddc6cd1fafc9787524a265c4060352f34c91ca8c9d2"
 # renovate: datasource=docker depName=ghcr.io/karakeep-app/karakeep-chrome
 karakeep_chrome_version: "158.0.8127.88-r1@sha256:4f23c2630fbcea09c4a8a5272490855f2dd25686017ab379fbec78615782782d"
 service_data_dir: "{{ podman_nfs_data_dir }}/karakeep-assets"
