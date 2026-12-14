@@ -4,9 +4,9 @@ opengym_port: 8223
 opengym_external_port: 10013
 opengym_external_url: "https://{{ tailscale_domain }}:{{ opengym_external_port }}"
 # renovate: datasource=docker depName=ghcr.io/duartesantos8/opengym-api
-opengym_api_version: "1.4.6@sha256:1913df42d97a3187a02281359b4b8b4835c844ea0f6665cb17cca07e74ec7f00"
+opengym_api_version: "1.4.7@sha256:8f66d869af24b6c41cdb847f4ade24a42eae0d415389a6e2a51e9899fd2f4056"
 # renovate: datasource=docker depName=ghcr.io/duartesantos8/opengym-web
-opengym_web_version: "1.4.6@sha256:0090133859add25df7e53d707176071d10654bac4611ab57924430b76f6b0d53"
+opengym_web_version: "1.4.7@sha256:082c6734871eed56d9f870cc6184d7bbf40e0e790cf2d151912bf0139f6ea681"
 enabled_services:
   - opengym-api-container.service
   - opengym-web-container.service
