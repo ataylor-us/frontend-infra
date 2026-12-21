@@ -9,7 +9,7 @@ karakeep_meilisearch_version: "v1.55.0@sha256:ff546679970126f8822e15d1b6a06bfbff
 # renovate: datasource=docker depName=ghcr.io/karakeep-app/karakeep
 karakeep_server_version: "0.36.0@sha256:b6edd18580d4db13093fcddc6cd1fafc9787524a265c4060352f34c91ca8c9d2"
 # renovate: datasource=docker depName=ghcr.io/karakeep-app/karakeep-chrome
-karakeep_chrome_version: "158.0.8127.88-r1@sha256:4f23c2630fbcea09c4a8a5272490855f2dd25686017ab379fbec78615782782d"
+karakeep_chrome_version: "159.0.8154.112-r1@sha256:262d67285177e3cb00dd3746a5eb863330847f4826fb1888624396eeea6a78fc"
 service_data_dir: "{{ podman_nfs_data_dir }}/karakeep-assets"
 enabled_services:
   - karakeep-server-container.service
