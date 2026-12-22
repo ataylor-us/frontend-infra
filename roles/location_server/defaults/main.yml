@@ -5,7 +5,7 @@ dawarich_redis_version: "8@sha256:f0f308ce3b9a22a57e11df9e8d7fdfc48daf4351c3ca3d
 # manually managed
 dawarich_postgres_version: "17-3.5-alpine@sha256:894f570c0cf0664ed5576a8fd5d5bfb8fb1b19d592885b686c3a88c8bd90c41f"
 # renovate: datasource=docker depName=docker.io/freikin/dawarich
-dawarich_app_version: "1.26.0@sha256:f6e803b5326119508e4e4014232e8b736d61e234161af151de0411d9def0b108"
+dawarich_app_version: "1.26.1@sha256:a954e5b3a8a47dfe5ddc28cce8a840ae02cdd16ceda399ec0ad26366bfb6d737"
 dawarich_port: 3001
 dawarich_external_port: 10014
 dawarich_external_url: "https://{{ tailscale_domain }}:{{ dawarich_external_port }}"
