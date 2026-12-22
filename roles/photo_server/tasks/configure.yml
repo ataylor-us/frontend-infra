@@ -9,6 +9,7 @@
     state: directory
   loop:
     - immich-server
+    - immich-cache
     - immich-machine-learning
 - name: Create config directories
   become: true
@@ -106,6 +107,7 @@
     volumes:
       - /etc/localtime:/etc/localtime:ro,z
       - "{{ podman_data_dir }}/immich-server:/usr/src/app/upload:rw,z"
+      - "{{ podman_data_dir }}/immich-cache:/cache:rw,z"
       - "{{ podman_nfs_data_dir }}/immich-upload:/usr/src/app/upload/upload:rw,slave"
       - "{{ podman_nfs_data_dir }}/immich-encoded-video:/usr/src/app/upload/encoded-video:rw,slave"
       - "{{ podman_nfs_data_dir }}/immich-thumbs:/usr/src/app/upload/thumbs:rw,slave"
@@ -117,7 +119,7 @@
       DB_DATABASE_NAME: immich
       DB_HOSTNAME: immich-postgres
       REDIS_HOSTNAME: immich-redis
-      IMMICH_MACHINE_LEARNING_URL: http://immich-machine-learning:3003
+      IMMICH_CONFIG_MACHINE_LEARNING_URLS: http://immich-machine-learning:3003
     quadlet_options: "{{ nfs_quadlet_options }}"
   notify:
     - Reload systemd for immich
