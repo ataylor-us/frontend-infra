@@ -4,7 +4,7 @@ miniflux_port: 11080
 miniflux_external_port: 10004
 miniflux_external_url: "https://{{ tailscale_domain }}:{{ miniflux_external_port }}"
 # renovate: datasource=docker depName=docker.io/miniflux/miniflux
-miniflux_version: "2.3.6@sha256:80e9be0525e4aa9f73af94eeead7aa95bbbde719539ca0622ff9c344c6c7e4bf"
+miniflux_version: "2.3.7@sha256:7dee4a95e5b8a954f95568d5ac9dac4571e7ff41a4432cbe9d59d5f8e4b0a58a"
 miniflux_db_host: "{{ postgres_host }}"
 miniflux_db_name: miniflux
 miniflux_db_user: miniflux
